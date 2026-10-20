@@ -9,18 +9,17 @@
 //   embed 'toys/x.html' (live preview inside the detail panel)
 // prose fields accept [text](https://link) for inline links.
 window.SITE = {
-  updated: "oct 8, 2026",
+  updated: "oct 20, 2026",
 
   person: {
     first: "william",
     last: "wang",
     email: "wwang719@usc.edu",
-    bio: "i'm an MD student at USC Keck. my research uses language models to study emotion + psychiatry, with the Adolphs lab at Caltech. i'm clinical AI lead at Coherence Health and CSO at Cosmora, and i build a lot of stuff on the side.",
+    bio: "i'm an MD student at USC Keck. my research uses language models to study emotion + psychiatry, with the Adolphs lab at Caltech. i'm clinical AI lead at Coherence Health, and i build a lot of stuff on the side.",
     roles: [
       { text: "md student · usc keck", kind: "research" },
       { text: "clinical ai lead · coherence health", kind: "company" },
       { text: "ai + emotion research · caltech", kind: "research" },
-      { text: "cso · cosmora", kind: "company" },
       { text: "builder", kind: "build" },
     ],
     officeHours: { url: "", label: "grab a coffee chat" },
@@ -47,7 +46,6 @@ window.SITE = {
     "building the product at [Coherence Health](https://coherencehealth.io): an AI functional-medicine doctor, starting with autoimmune conditions like hashimoto's",
     "getting papers out on emotion + psychiatry in language models, with the [Adolphs lab](https://emotion.caltech.edu/) at Caltech",
     "helping pre-meds get into med school with [t20 consulting](https://t20consulting.com/)",
-    "working on [Cosmora](https://www.cosmorahealth.com/): a model that reads retinal photos, plus a cheap handheld camera to take them",
     "mentoring a handful of student research projects on LLM psychometrics + AI evals",
     "still tinkering on moodspace and youtube music mapper",
     "working on [slop labs](https://omegapoint.space/) with [Cody Hergenroeder](https://codyh.xyz): personality in language models",
@@ -239,23 +237,6 @@ window.SITE = {
       links: [
         { label: "coherencehealth.io", url: "https://coherencehealth.io" },
       ],
-    },
-    {
-      id: "cosmora", kind: "company",
-      title: "cosmora", role: "cso", year: "2026–", status: "research stage",
-      oneLiner: "retinal AI. software that reads one photo of the back of the eye for disease risk, plus a low-cost handheld camera to take that photo.",
-      details: [
-        "what's live is a research demo: one model that labels a fundus photo as diabetic retinopathy, hypertension, lung cancer signature, or normal, with a heatmap of what it looked at. it has no clinical validation or regulatory clearance, and the demo says so.",
-        "the handheld camera can image human retinas as a prototype and is still being worked on.",
-      ],
-      stack: ["pytorch", "opencv", "efficientnet"],
-      links: [
-        { label: "cosmorahealth.com", url: "https://www.cosmorahealth.com/" },
-        { label: "research demo", url: "https://www.cosmorahealth.com/demo.html" },
-        { label: "team", url: "https://www.cosmorahealth.com/team.html" },
-      ],
-      invite: "if you'd want to help field-test a cheap handheld fundus camera, or you know retinal imaging or optics, we'd like to talk.",
-      inviteWho: "clinicians + optics people",
     },
     {
       id: "slop-labs", kind: "company",
@@ -559,7 +540,7 @@ window.SITE = {
     paragraphs: [
       "i'm an MD student at [USC Keck](https://keck.usc.edu/). before that i did a BS in biology and an MS in bioengineering at Stanford, and spent most of that time in Andrew Fire's lab figuring out how to find the ends of DNA molecules in sequencing data.",
       "now my research is mostly about emotion in language models: what's going on inside them, and whether they can stand in for people on psych questionnaires. that's with [Ralph Adolphs](https://emotion.caltech.edu/) at Caltech. i also like building tools for myself and then finding out if anyone else wants them.",
-      "on the startup side i'm clinical AI lead at [Coherence Health](https://coherencehealth.io), building an AI functional-medicine doctor, and CSO at [Cosmora](https://www.cosmorahealth.com/) (before that i co-founded a precision-health startup in 2025), and i've spent a lot of the last two years around early biotech founders through [Nucleate LA](https://nucleate.org/chapters/los-angeles/). outside all that i dj and lift, and i'll show up to pretty much any hackathon.",
+      "on the startup side i'm clinical AI lead at [Coherence Health](https://coherencehealth.io), building an AI functional-medicine doctor (before that i co-founded a precision-health startup in 2025), and i've spent a lot of the last two years around early biotech founders through [Nucleate LA](https://nucleate.org/chapters/los-angeles/). outside all that i dj and lift, and i'll show up to pretty much any hackathon.",
     ],
     education: [
       { title: "Keck School of Medicine of USC", sub: "MD student" },
