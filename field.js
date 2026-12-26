@@ -137,11 +137,11 @@ window.Field = (function () {
         if (pointer.active) {
           var pdx = pointer.sx - m.x, pdy = pointer.sy - m.y;
           var pd = Math.sqrt(pdx * pdx + pdy * pdy) || 1;
-          var PR = 240;
+          var PR = 340;
           if (pd < PR) {
             var pf = 1 - pd / PR;
-            var pull = pf * pf * 1.15;
-            var swirl = pf * 1.5;
+            var pull = pf * pf * 2.3;
+            var swirl = pf * 2.7;
             nx += (pdx / pd) * pull + (-pdy / pd) * swirl;
             ny += (pdy / pd) * pull + (pdx / pd) * swirl;
           }
@@ -175,8 +175,8 @@ window.Field = (function () {
       }
       var leanX = 0, leanY = 0;
       if (pointer.active && !reduce.matches) {
-        leanX = ((pointer.sx - W / 2) / (W / 2 || 1)) * 22;
-        leanY = ((pointer.sy - H / 2) / (H / 2 || 1)) * 16;
+        leanX = ((pointer.sx - W / 2) / (W / 2 || 1)) * 48;
+        leanY = ((pointer.sy - H / 2) / (H / 2 || 1)) * 36;
       }
       for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
@@ -185,8 +185,12 @@ window.Field = (function () {
         var bx = n.hx + wx + leanX, by = n.hy + wy + leanY;
         var dx = bx - pointer.sx, dy = by - pointer.sy, d = Math.sqrt(dx * dx + dy * dy) || 1;
         var tx = 0, ty = 0, R = 64;
+        if (pointer.active && d >= R && d < 300 && n !== hover) {
+          var attract = ((300 - d) / 300) * 30;
+          tx = -(dx / d) * attract; ty = -(dy / d) * attract;
+        }
         if (d < R && n !== hover) {
-          var push = ((R - d) / R) * 16;
+          var push = ((R - d) / R) * 22;
           tx = (dx / d) * push; ty = (dy / d) * push;
         }
         n.ox += (tx - n.ox) * 0.12;
@@ -210,21 +214,43 @@ window.Field = (function () {
       nctx.clearRect(0, 0, W, H);
 
       if (pointer.active && !reduce.matches && pointer.sx > -1e3) {
-        var rr = 26 + Math.sin(t * 0.003) * 3;
-        nctx.globalAlpha = 0.4;
-        nctx.strokeStyle = C.ink;
+        var near = [];
+        for (var q = 0; q < nodes.length; q++) {
+          var qn = nodes[q];
+          var qdx = qn.x - pointer.sx, qdy = qn.y - pointer.sy;
+          var qd = Math.sqrt(qdx * qdx + qdy * qdy);
+          if (qd < 190) near.push([qd, qn]);
+        }
+        near.sort(function (a, b) { return a[0] - b[0]; });
         nctx.lineWidth = 1;
+        for (var s2 = 0; s2 < Math.min(6, near.length); s2++) {
+          var nn = near[s2][1];
+          nctx.globalAlpha = 0.38 * (1 - near[s2][0] / 190);
+          nctx.strokeStyle = C.k[nn.it.kind];
+          nctx.beginPath();
+          nctx.moveTo(pointer.sx, pointer.sy);
+          nctx.lineTo(nn.x, nn.y);
+          nctx.stroke();
+        }
+        var rr = 30 + Math.sin(t * 0.003) * 4;
+        nctx.globalAlpha = 0.45;
+        nctx.strokeStyle = C.ink;
         nctx.beginPath();
         nctx.arc(pointer.sx, pointer.sy, rr, 0, TAU);
         nctx.stroke();
-        nctx.globalAlpha = 0.65;
+        nctx.globalAlpha = 0.3;
         nctx.beginPath();
-        nctx.moveTo(pointer.sx - rr - 7, pointer.sy); nctx.lineTo(pointer.sx - rr + 5, pointer.sy);
-        nctx.moveTo(pointer.sx + rr - 5, pointer.sy); nctx.lineTo(pointer.sx + rr + 7, pointer.sy);
-        nctx.moveTo(pointer.sx, pointer.sy - rr - 7); nctx.lineTo(pointer.sx, pointer.sy - rr + 5);
-        nctx.moveTo(pointer.sx, pointer.sy + rr - 5); nctx.lineTo(pointer.sx, pointer.sy + rr + 7);
+        nctx.arc(pointer.sx, pointer.sy, 13 + Math.sin(t * 0.004 + 1.5) * 2, 0, TAU);
         nctx.stroke();
-        nctx.globalAlpha = 0.8;
+        nctx.globalAlpha = 0.75;
+        nctx.beginPath();
+        for (var tk = 0; tk < 8; tk++) {
+          var ta = t * 0.0009 + (tk * TAU) / 8;
+          nctx.moveTo(pointer.sx + Math.cos(ta) * (rr + 3), pointer.sy + Math.sin(ta) * (rr + 3));
+          nctx.lineTo(pointer.sx + Math.cos(ta) * (rr + 10), pointer.sy + Math.sin(ta) * (rr + 10));
+        }
+        nctx.stroke();
+        nctx.globalAlpha = 0.9;
         nctx.fillStyle = C.ink;
         nctx.beginPath();
         nctx.arc(pointer.sx, pointer.sy, 2, 0, TAU);
@@ -246,10 +272,23 @@ window.Field = (function () {
       for (var j = 0; j < nodes.length; j++) {
         var m = nodes[j];
         var dim = filter && filter !== m.it.kind;
+        var grow = 0;
+        if (pointer.active && !reduce.matches && !dim) {
+          var gdx = m.x - pointer.sx, gdy = m.y - pointer.sy;
+          var gd = Math.sqrt(gdx * gdx + gdy * gdy);
+          if (gd < 140) {
+            grow = (1 - gd / 140) * 3.5;
+            nctx.globalAlpha = 0.22 * (1 - gd / 140);
+            nctx.fillStyle = C.k[m.it.kind];
+            nctx.beginPath();
+            nctx.arc(m.x, m.y, m.r + 8 + grow * 2, 0, TAU);
+            nctx.fill();
+          }
+        }
         nctx.globalAlpha = dim ? 0.15 : 1;
         nctx.fillStyle = C.k[m.it.kind];
         nctx.beginPath();
-        nctx.arc(m.x, m.y, m === hover ? m.r + 2 : m.r, 0, TAU);
+        nctx.arc(m.x, m.y, (m === hover ? m.r + 2 : m.r) + grow, 0, TAU);
         nctx.fill();
         if (m.it.invite && !dim) {
           nctx.strokeStyle = C.k[m.it.kind];
