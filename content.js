@@ -9,7 +9,7 @@
 //   embed 'toys/x.html' (live preview inside the detail panel)
 // prose fields accept [text](https://link) for inline links.
 window.SITE = {
-  updated: "oct 20, 2026",
+  updated: "dec 25, 2026",
 
   person: {
     first: "william",
@@ -18,6 +18,7 @@ window.SITE = {
     bio: "i'm an MD student at USC Keck. my research uses language models to study emotion + psychiatry, with the Adolphs lab at Caltech. i'm clinical AI lead at Coherence Health, and i build a lot of stuff on the side.",
     roles: [
       { text: "md student · usc keck", kind: "research" },
+      { text: "psychsig co-president · usc keck", kind: "research" },
       { text: "clinical ai lead · coherence health", kind: "company" },
       { text: "ai + emotion research · caltech", kind: "research" },
       { text: "builder", kind: "build" },
@@ -31,7 +32,7 @@ window.SITE = {
   },
 
   copy: {
-    now: { title: "now", blurb: "what i'm spending time on this fall." },
+    now: { title: "now", blurb: "what i'm spending time on this winter." },
     build: { title: "build", blurb: "things i built because i wanted them. a few turned out useful to other people too." },
     companies: { title: "companies", blurb: "startups i'm part of." },
     ideas: { title: "startup ideas", nav: "ideas", blurb: "ideas i'm into but not actively building. if you're working on one, i'd love to talk or help." },
@@ -48,7 +49,7 @@ window.SITE = {
     "helping pre-meds get into med school with [t20 consulting](https://t20consulting.com/)",
     "mentoring a handful of student research projects on LLM psychometrics + AI evals",
     "still tinkering on moodspace and youtube music mapper",
-    "working on [slop labs](https://omegapoint.space/) with [Cody Hergenroeder](https://codyh.xyz): personality in language models",
+    "working on [slop labs](https://sloplabs.tech) with [Cody Hergenroeder](https://codyh.xyz): personality in language models",
     "in the works: joining [replicater labs](https://replicater.xyz/)",
     "djing when i get the chance",
   ],
@@ -232,7 +233,7 @@ window.SITE = {
       title: "coherence health", role: "clinical ai lead", year: "2026–", status: "active",
       oneLiner: "an AI functional-medicine doctor, starting with autoimmune conditions like hashimoto's. i'm building the product: turning the hour-long NP intake into a five-minute async review, then automating follow-ups, meds and labs.",
       details: [
-        "backed by a16z speedrun. first patients started late september 2026, and we're kicking off the raise now.",
+        "backed by a16z speedrun. first patients started late september 2026.",
       ],
       links: [
         { label: "coherencehealth.io", url: "https://coherencehealth.io" },

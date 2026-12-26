@@ -39,7 +39,7 @@ window.Field = (function () {
 
     var W = 1, H = 1, dpr = 1, t = 0, raf = 0, onScreen = true;
     var centers = [], nodes = [], motes = [];
-    var pointer = { x: -1e4, y: -1e4, downX: 0, downY: 0 };
+    var pointer = { x: -1e4, y: -1e4, sx: -1e4, sy: -1e4, active: false, downX: 0, downY: 0 };
     var hover = null, filter = null;
     var C = palette();
     var random = rng(7);
@@ -134,6 +134,18 @@ window.Field = (function () {
         var a = flow(m.x, m.y);
         var nx = m.x + Math.cos(a) * m.speed * 1.4;
         var ny = m.y + Math.sin(a) * m.speed * 1.4;
+        if (pointer.active) {
+          var pdx = pointer.sx - m.x, pdy = pointer.sy - m.y;
+          var pd = Math.sqrt(pdx * pdx + pdy * pdy) || 1;
+          var PR = 240;
+          if (pd < PR) {
+            var pf = 1 - pd / PR;
+            var pull = pf * pf * 1.15;
+            var swirl = pf * 1.5;
+            nx += (pdx / pd) * pull + (-pdy / pd) * swirl;
+            ny += (pdy / pd) * pull + (pdx / pd) * swirl;
+          }
+        }
         var c = nearestCenter(nx, ny);
         var key = c && (!filter || filter === c.kind) ? c.kind : '_';
         (batches[key] = batches[key] || []).push(m.x, m.y, nx, ny);
@@ -156,12 +168,22 @@ window.Field = (function () {
     }
 
     function stepNodes() {
+      if (pointer.active) {
+        if (pointer.sx < -1e3) { pointer.sx = pointer.x; pointer.sy = pointer.y; }
+        pointer.sx += (pointer.x - pointer.sx) * 0.085;
+        pointer.sy += (pointer.y - pointer.sy) * 0.085;
+      }
+      var leanX = 0, leanY = 0;
+      if (pointer.active && !reduce.matches) {
+        leanX = ((pointer.sx - W / 2) / (W / 2 || 1)) * 22;
+        leanY = ((pointer.sy - H / 2) / (H / 2 || 1)) * 16;
+      }
       for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
         var wx = Math.sin(t * 0.00085 + n.ph) * 3.2 + Math.cos(t * 0.00061 + n.ph * 1.7) * 2.4;
         var wy = Math.cos(t * 0.00072 + n.ph) * 3.2 + Math.sin(t * 0.00055 + n.ph * 2.3) * 2.4;
-        var bx = n.hx + wx, by = n.hy + wy;
-        var dx = bx - pointer.x, dy = by - pointer.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+        var bx = n.hx + wx + leanX, by = n.hy + wy + leanY;
+        var dx = bx - pointer.sx, dy = by - pointer.sy, d = Math.sqrt(dx * dx + dy * dy) || 1;
         var tx = 0, ty = 0, R = 64;
         if (d < R && n !== hover) {
           var push = ((R - d) / R) * 16;
@@ -186,6 +208,29 @@ window.Field = (function () {
 
     function drawNodes() {
       nctx.clearRect(0, 0, W, H);
+
+      if (pointer.active && !reduce.matches && pointer.sx > -1e3) {
+        var rr = 26 + Math.sin(t * 0.003) * 3;
+        nctx.globalAlpha = 0.4;
+        nctx.strokeStyle = C.ink;
+        nctx.lineWidth = 1;
+        nctx.beginPath();
+        nctx.arc(pointer.sx, pointer.sy, rr, 0, TAU);
+        nctx.stroke();
+        nctx.globalAlpha = 0.65;
+        nctx.beginPath();
+        nctx.moveTo(pointer.sx - rr - 7, pointer.sy); nctx.lineTo(pointer.sx - rr + 5, pointer.sy);
+        nctx.moveTo(pointer.sx + rr - 5, pointer.sy); nctx.lineTo(pointer.sx + rr + 7, pointer.sy);
+        nctx.moveTo(pointer.sx, pointer.sy - rr - 7); nctx.lineTo(pointer.sx, pointer.sy - rr + 5);
+        nctx.moveTo(pointer.sx, pointer.sy + rr - 5); nctx.lineTo(pointer.sx, pointer.sy + rr + 7);
+        nctx.stroke();
+        nctx.globalAlpha = 0.8;
+        nctx.fillStyle = C.ink;
+        nctx.beginPath();
+        nctx.arc(pointer.sx, pointer.sy, 2, 0, TAU);
+        nctx.fill();
+        nctx.globalAlpha = 1;
+      }
 
       nctx.lineWidth = 1;
       for (var i = 0; i < nodes.length; i++) {
@@ -307,6 +352,7 @@ window.Field = (function () {
       var r = nodeCanvas.getBoundingClientRect();
       pointer.x = e.clientX - r.left;
       pointer.y = e.clientY - r.top;
+      pointer.active = true;
       hover = pick();
       nodeCanvas.style.cursor = hover ? 'pointer' : 'default';
       if (reduce.matches) { stepNodes(); drawNodes(); }
@@ -325,6 +371,8 @@ window.Field = (function () {
     });
     nodeCanvas.addEventListener('pointerleave', function () {
       pointer.x = pointer.y = -1e4;
+      pointer.sx = pointer.sy = -1e4;
+      pointer.active = false;
       hover = null;
       if (reduce.matches) drawNodes();
     });
